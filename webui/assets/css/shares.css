@@ -1,0 +1,8 @@
+.share-box { padding:16px 18px;margin:0 0 12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow-wrap:anywhere }
+.share-box h2 { font-size:18px }.share-box h3 { font-size:15px }
+.share-line { display:flex;align-items:center;gap:8px;flex-wrap:wrap }
+.share-note,#share-status { font-size:13px;color:var(--muted) }
+.public-board { width:min(1100px,100%);margin:0 auto;padding:clamp(16px,3vw,36px) }
+.public-board .public-summary { grid-template-columns:repeat(3,minmax(0,1fr)) }.public-board .public-stats { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:12px;margin:14px 0 0 }
+.public-stats dt,.public-stats small { font-size:12px;color:var(--muted) }.public-stats dd { margin-top:4px;font-variant-numeric:tabular-nums }.public-fees { border-top:1px solid var(--line);padding-top:12px;margin-top:14px }
+@media(max-width:575px){.public-board .public-summary,.public-board .public-stats {grid-template-columns:repeat(2,minmax(0,1fr))}}

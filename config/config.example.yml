@@ -1,0 +1,8 @@
+pools: []
+
+# WebUI 设置
+webui:
+  bind: "127.0.0.1:8444"
+  auth:
+    passwordHash: ""    # 首次启动时生成密码并仅在终端显示一次
+    tokenTTLMinutes: 0  # 0 = 不限时；软件重启后所有登录均失效

@@ -1,0 +1,25 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>登录</title><link rel="icon" href="data:,">
+<link rel="stylesheet" href="/assets/plugins/fontawesome-free/css/all.min.css">
+<link rel="stylesheet" href="/assets/css/workspace.css"><link rel="stylesheet" href="/assets/css/login.css">
+</head><body class="lens classic-console auth-shell">
+<main class="auth-layout">
+    <form class="auth-card classic-card" action="/login" method="post" aria-labelledby="auth-title">
+        <header class="classic-band"><i class="fas fa-lock" aria-hidden="true"></i><h1 id="auth-title">后台登录</h1></header>
+        <div class="auth-fields">
+            <label for="login-password">管理密码</label>
+            <div class="auth-field"><input id="login-password" type="password" name="password" autocomplete="current-password" required autofocus>
+                <button id="show-password" type="button" aria-label="显示密码" title="显示密码" aria-controls="login-password" aria-pressed="false">
+                    <i class="fas fa-eye eye-open" aria-hidden="true"></i><i class="fas fa-eye-slash eye-off" aria-hidden="true"></i>
+                </button>
+            </div>
+            {{if .Message}}<p class="auth-error" role="alert">{{.Message}}</p>{{end}}
+        </div>
+        <div class="auth-actions classic-actions">
+            <div class="auth-remember"><input type="checkbox" id="login-remember" name="remember"><label for="login-remember"><span class="switch-track" aria-hidden="true"></span><span class="switch-label">保持登录</span></label></div>
+            <button class="auth-go btn btn-primary" type="submit">登录</button>
+        </div>
+    </form>
+</main>
+<script src="/assets/js/login.js"></script></body></html>

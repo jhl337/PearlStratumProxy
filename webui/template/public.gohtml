@@ -1,0 +1,20 @@
+{{ define "public_page" }}<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
+<title>矿池看板</title><link rel="stylesheet" href="/assets/css/workspace.css"><link rel="stylesheet" href="/assets/css/dashboard.css"><link rel="stylesheet" href="/assets/css/shares.css"></head>
+<body class="lens"><main class="public-board">{{ template "public_live" . }}<p id="share-status" role="status"></p></main><script src="/assets/js/share-view.js" defer></script></body></html>{{ end }}
+
+{{ define "public_live" }}<div id="share-live">
+<header class="section-head"><h1 class="panel-title">{{ .Name }}</h1></header>
+<div class="dashboard-summary public-summary">
+    <div class="metric"><span class="metric-label">本地监听</span><strong class="metric-value">{{ .Listening }} / {{ len .Rows }}</strong></div>
+    <div class="metric"><span class="metric-label">在线矿工</span><strong class="metric-value">{{ .Online }} / {{ .Workers }}</strong></div>
+    <div class="metric"><span class="metric-label">已接受份额</span><strong class="metric-value">{{ .Accepted }}</strong></div>
+</div>
+{{ range .Rows }}<article class="share-box">
+    <header class="share-line"><h2>{{ .Name }}</h2><span class="badge">{{ coin_label .Coin }}</span><span class="state-pill {{ if not .Listening }}is-off{{ end }}">{{ if .Listening }}监听中{{ else }}未监听{{ end }}</span></header>
+    <dl class="public-stats"><div><dt>本地算力</dt><dd>{{ .Hashrate }}</dd><small>算力样本 {{ .Sampled }} / {{ .Online }} 台</small></div><div><dt>在线 / 总矿工</dt><dd>{{ .Online }} / {{ .Workers }}</dd></div><div><dt>接受 / 拒绝 / 未确认</dt><dd>{{ .Accepted }} / {{ .Rejected }} / {{ .Unconfirmed }}</dd></div>
+    <div><dt>用户上游</dt>{{ range .Routes }}<dd>{{ coin_label .Coin }} · {{ .State }}</dd>{{ else }}<dd>暂无数据</dd>{{ end }}</div></dl>
+    {{ with .Fees }}<section class="public-fees"><h3>抽水详情</h3><dl class="public-stats"><div><dt>运营者配置比例</dt><dd>{{ .Configured }}%</dd></div><div><dt>已接受抽水份额</dt><dd>{{ .Accepted }}</dd></div><div><dt>占已接受份额</dt><dd>{{ printf "%.3f" .Percent }}%</dd></div></dl></section>{{ end }}
+</article>{{ else }}<p class="library-empty">当前没有可展示的矿池。</p>{{ end }}
+<p class="share-note">最近成功更新 <time datetime="{{ .At.Format "2006-01-02T15:04:05Z07:00" }}">{{ unix_time .At }}</time></p>
+</div>{{ end }}

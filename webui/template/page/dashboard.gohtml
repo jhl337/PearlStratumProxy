@@ -1,0 +1,52 @@
+{{ define "title" }}仪表盘{{ end }}
+{{ define "page_class" }} classic-console{{ end }}
+{{ define "section_title" }}<i class="fas fa-tachometer-alt" aria-hidden="true"></i> 仪表盘{{ end }}
+{{ define "header_page" }}<link rel="stylesheet" href="/assets/css/dashboard.css">{{ end }}
+{{ define "page_actions" }}<a class="btn btn-primary" href="/pool/create"><i class="fas fa-plus" aria-hidden="true"></i> 创建矿池</a>{{ end }}
+{{ define "section" }}{{ template "dashboard_live" . }}{{ end }}
+
+{{ define "dashboard_live" }}
+<div id="dashboard-live">
+<section class="dashboard-summary" aria-label="运行概况">
+    <div class="info-box classic-card tone-green"><i class="fas fa-clock info-icon" aria-hidden="true"></i><div class="info-copy">
+        <span class="info-label">运行时间</span><strong id="time-from-start" data-elapsed="{{ .Uptime }}">{{ .Uptime }} 秒</strong>
+        <div class="info-note"><small class="stat-tag tag-on">启动于 <time datetime="{{ .StartISO }}" title="{{ .StartISO }}">{{ .StartTimeStr }}</time></small></div>
+    </div></div>
+    <div class="info-box classic-card tone-pink"><i class="fas fa-bookmark info-icon" aria-hidden="true"></i><div class="info-copy">
+        <span class="info-label">软件版本</span><strong id="build-version">{{ .Version }}</strong>
+        <div class="info-note"><small class="stat-tag tag-build">构建于 {{ if .BuildISO }}<time id="build-time" datetime="{{ .BuildISO }}" title="{{ .BuildISO }}">{{ .BuildTime }}</time>{{ else }}{{ .BuildTime }}{{ end }}</small></div>
+    </div></div>
+    <div class="info-box classic-card tone-purple"><i class="fas fa-server info-icon" aria-hidden="true"></i><div class="info-copy">
+        <span class="info-label">已配置矿池</span><strong>{{ .PoolServersCount }}</strong>
+        <div class="info-note"><small class="stat-tag tag-on">{{ .ListeningCount }} 监听中</small> <small class="stat-tag tag-off">{{ sub .PoolServersCount .ListeningCount }} 未监听</small></div>
+    </div></div>
+    <div class="info-box classic-card tone-cyan"><i class="fas fa-helmet-safety info-icon" aria-hidden="true"></i><div class="info-copy">
+        <span class="info-label">已注册矿工</span><strong>{{ .MinerCount }}</strong>
+        <div class="info-note"><small class="stat-tag tag-on">{{ .OnlineMinerCount }} 在线</small> <small class="stat-tag tag-off">{{ sub .MinerCount .OnlineMinerCount }} 离线</small></div>
+    </div></div>
+</section>
+<section aria-labelledby="overview-title"><header class="board-head"><h2 id="overview-title">矿池概况</h2><span>份额：{{ .Accepted }} 接受 · {{ .Rejected }} 拒绝 · {{ .Unconfirmed }} 未确认</span></header>
+<div class="pool-grid">{{ range $i, $s := .PoolServers }}
+    <article class="pool-card classic-card" data-pool="{{ $s.Config.Name }}">
+        <header class="classic-band"><i class="fas fa-server" aria-hidden="true"></i><h3 class="pool-name"><a href="{{ pool_page "worker" $s.Config.Name }}">{{ $s.Config.Name }}</a></h3></header>
+        <dl class="classic-facts">
+            <dt><i class="fas fa-heartbeat" aria-hidden="true"></i>本地监听</dt><dd><span class="stat-tag {{ if $s.Err }}tag-off{{ else }}tag-on{{ end }}">{{ if $s.Err }}未监听{{ else }}监听中{{ end }}</span></dd>
+            <dt><i class="fas fa-coins" aria-hidden="true"></i>币种</dt><dd>{{ coin_label $s.Config.Coin }}</dd>
+            <dt><i class="fas fa-gauge-high" aria-hidden="true"></i>本地算力</dt><dd>{{ $s.Hashrate }}</dd>
+            <dt><i class="fas fa-helmet-safety" aria-hidden="true"></i>矿工数</dt><dd><span class="stat-tag tag-total">{{ $s.Workers }} 台</span> <span class="stat-tag tag-on">{{ $s.Online }} 在线</span></dd>
+            <dt><i class="fas fa-check" aria-hidden="true"></i>已接受份额</dt><dd>{{ $s.Accepted }}</dd>
+            <dt><i class="fas fa-percent" aria-hidden="true"></i>抽水份额</dt><dd>{{ if and (f_greater $s.Config.FeeConfig.Pct 0.0) (gt $s.FeeAccepted 0) }}{{ round (divf $s.FeeAccepted (max 1 $s.Accepted) | mulf 100) 3 }}% / {{ $s.FeeAccepted }}{{ else }}0% / 0{{ end }}</dd>
+            <dt><i class="fas fa-shield-halved" aria-hidden="true"></i>监听协议</dt><dd>{{ if $s.Config.Connection.Tls.Enable }}SSL/TLS{{ else }}TCP{{ end }}</dd>
+            <dt><i class="fas fa-link" aria-hidden="true"></i>监听地址</dt><dd><code>stratum+{{ if $s.Config.Connection.Tls.Enable }}ssl{{ else }}tcp{{ end }}://<wbr>{{ $s.Config.Connection.Bind }}</code></dd>
+            <dt><i class="fas fa-route" aria-hidden="true"></i>用户上游</dt><dd class="upstream-list">{{ range $s.Upstreams }}<div><small>{{ coin_label .Coin }}</small> <code>{{ .Address }}</code></div>{{ else }}—{{ end }}</dd>
+        </dl>
+        <button type="button" class="detail-toggle" aria-label="{{ $s.Config.Name }} 连接详情" aria-controls="pool-details-{{ $i }}" aria-expanded="true" hidden>连接详情 <i class="fas fa-chevron-down" aria-hidden="true"></i></button>
+        <div id="pool-details-{{ $i }}" class="pool-details">{{ with $s.Err }}<p>本地监听：{{ . }}</p>{{ end }}<p>接受 / 拒绝 / 未确认：{{ $s.Accepted }} / {{ $s.Rejected }} / {{ $s.Unconfirmed }}</p><p>算力样本：{{ $s.Sampled }} / {{ $s.Online }} 台在线矿工</p>
+            {{ range $s.Upstreams }}<p>{{ coin_label .Coin }} · {{ .State }} <small>({{ if .TLS }}TLS{{ else }}TCP{{ end }})</small>{{ if .LastError }}<br>最近错误（{{ unix_time .LastErrorAt }}）：{{ .LastError }}{{ end }}</p>{{ end }}</div>
+        <div class="pool-commands classic-actions" role="group" aria-label="{{ $s.Config.Name }} 操作"><a href="{{ pool_page "worker" $s.Config.Name }}" class="btn btn-primary"><i class="fas fa-users" aria-hidden="true"></i>矿机列表</a><a href="{{ pool_page "edit" $s.Config.Name }}" class="btn btn-info"><i class="fas fa-wrench" aria-hidden="true"></i>编辑</a>
+            {{ if $s.Err }}<button type="button" class="btn btn-success" onclick='Api.Action.Pool.Power("{{ $s.Config.Name }}", "start")'><i class="fas fa-play" aria-hidden="true"></i>启动监听</button>{{ else }}<button type="button" class="btn btn-danger" onclick='Api.Action.Pool.Power("{{ $s.Config.Name }}", "stop")'><i class="fas fa-power-off" aria-hidden="true"></i>停止监听</button>{{ end }}</div>
+    </article>
+{{ else }}<div class="board-empty classic-card"><p>尚未配置矿池，点击「创建矿池」添加。</p></div>{{ end }}</div></section>
+<p class="build-meta">最近成功更新 <time id="dashboard-updated" datetime="{{ .SampleTime.Format "2006-01-02T15:04:05.000Z07:00" }}">{{ unix_time .SampleTime }}</time><span id="dashboard-refresh" role="status"></span></p>
+</div>{{ end }}
+{{ define "script_section" }}<script src="/assets/js/dashboard.js"></script>{{ end }}

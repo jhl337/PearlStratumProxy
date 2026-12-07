@@ -1,0 +1,173 @@
+{{ define "title" }}{{ .Title }}{{ end }}
+{{ define "header_page" }}<style>#pool-form [hidden]{display:none!important} #pool-form fieldset{min-width:0} #pool-form legend{font-size:1rem;font-weight:600}
+/* Protocol and address share one line. On wide screens the UA field always holds
+   its slot, so the address keeps one width whether or not the field is in use;
+   narrow screens collapse the unused slot instead of leaving a blank line. */
+#pool-form .upstream-row { display:flex;flex-wrap:wrap;align-items:flex-end;gap:0 16px }
+#pool-form .upstream-row > .upstream-transport { flex:1 1 140px;max-width:190px }
+#pool-form .upstream-row > :is(.upstream-address,.upstream-ua) { flex:2 1 240px;min-width:0 }
+#pool-form .upstream-ua.ua-empty { display:none }
+@media (min-width:1024px) { #pool-form .upstream-ua.ua-empty { display:block;visibility:hidden } }
+</style>{{ end }}
+{{ define "section_title" }}<i class="nav-icon fas {{ .Icon }}"></i> {{ .Title }}{{ end }}
+
+{{ define "transport_control" }}
+    <label for="{{ .id }}">协议</label>
+    <div class="input-group">
+        <div class="input-group-prepend"><span class="input-group-text"><i class="fas fa-shield-halved" aria-hidden="true"></i></span></div>
+        <select class="custom-select" id="{{ .id }}"><option value="false">TCP</option><option value="true" {{ if .tls }}selected{{ end }}>SSL/TLS</option></select>
+    </div>
+{{ end }}
+
+{{ define "pool_switch" }}
+    <div class="pool-switch">
+        <input type="checkbox" id="{{ .id }}" {{ with .controls }}aria-controls="{{ . }}"{{ end }} {{ if .on }}checked{{ end }}>
+        <label for="{{ .id }}"><span class="switch-track" aria-hidden="true"></span><span class="switch-label">{{ .label }}</span></label>
+    </div>
+{{ end }}
+
+{{ define "upstream_controls" }}
+        {{ $id := .id }}{{ $u := .upstream }}
+        {{ $inherit := and .inherit (or .fresh $u.InheritAgent) }}
+        {{ if .inherit }}
+        <div class="form-group">{{ template "pool_switch" (dict "id" (print $id "InheritUA") "label" "继承矿机 UA" "on" $inherit "controls" (print $id "UAFields")) }}</div>
+        {{ end }}
+        <div class="upstream-row">
+            <div class="form-group upstream-transport">{{ template "transport_control" (dict "id" (print $id "TLS") "tls" $u.Tls) }}</div>
+            <div class="form-group upstream-address">
+                <label for="{{ $id }}Address">地址</label>
+                <input class="form-control" id="{{ $id }}Address" value="{{ $u.Address }}" placeholder="主机:端口" required>
+            </div>
+            {{ if .inherit }}
+            <fieldset id="{{ $id }}UAFields" class="form-group upstream-ua{{ if $inherit }} ua-empty{{ end }}" {{ if $inherit }}disabled{{ end }}>
+                <label for="{{ $id }}UA">上游 UA</label>
+                <input class="form-control" id="{{ $id }}UA" value="{{ $u.UserAgent }}" placeholder="{{ .defaultUA }}" maxlength="160" spellcheck="false">
+            </fieldset>
+            {{ else }}
+            <div class="form-group upstream-ua">
+                <label for="{{ $id }}UA">上游 UA</label>
+                <input class="form-control" id="{{ $id }}UA" value="{{ $u.UserAgent }}" placeholder="{{ .defaultUA }}" maxlength="160" spellcheck="false">
+            </div>
+            {{ end }}
+        </div>
+        <div class="form-group">{{ template "pool_switch" (dict "id" (print $id "ProxyEnabled") "label" "SOCKS5" "on" $u.Proxy) }}</div>
+        <fieldset id="{{ $id }}ProxyFields" hidden disabled class="form-group">
+            <label for="{{ $id }}Proxy">代理地址</label>
+            <input class="form-control" id="{{ $id }}Proxy" value="{{ $u.Proxy }}" placeholder="127.0.0.1:1080" required>
+        </fieldset>
+        <fieldset id="{{ $id }}TLSFields" hidden disabled>
+            <div class="form-row align-items-end">
+                <div class="form-group col-md-4">
+                    <label for="{{ $id }}Profile">TLS 握手指纹</label>
+                    <select id="{{ $id }}Profile" class="form-control">
+                        <option value="">默认</option>
+                        {{ $labels := dict "randomized" "随机" "qq" "QQ" "ios" "iOS" "android" "Android" "chrome" "Chrome" "firefox" "Firefox" "safari" "Safari" "edge" "Edge" "360" "360" }}
+                        {{ range $value := tls_profiles }}<option value="{{ $value }}" {{ if eq $value (lower $u.TlsProfile) }}selected{{ end }}>{{ index $labels $value }}</option>{{ end }}
+                    </select>
+                </div>
+                <div class="form-group col-auto">{{ template "pool_switch" (dict "id" (print $id "PinEnabled") "label" "固定证书指纹" "on" $u.Fingerprint) }}</div>
+            </div>
+            <fieldset id="{{ $id }}PinFields" hidden disabled class="form-group">
+                <label for="{{ $id }}Pin">SHA-256 指纹</label>
+                <input class="form-control text-monospace" id="{{ $id }}Pin" value="{{ $u.Fingerprint }}" pattern="[a-fA-F0-9]{64}" placeholder="64 位十六进制" spellcheck="false" required>
+            </fieldset>
+        </fieldset>
+{{ end }}
+
+{{ define "main_upstream" }}
+    <fieldset id="{{ .id }}Fields" data-endpoint="{{ .id }}" {{ if ne .id "up" }}hidden disabled{{ end }}>
+        <legend id="{{ .id }}Legend">{{ .coin }} 主上游</legend>
+        {{ template "upstream_controls" . }}
+        <div id="{{ .feeID }}Override" class="fee-override">
+            {{ template "pool_switch" (dict "id" (print .feeID "Custom") "controls" (print .feeID "Fields") "label" (print "指定 " .coin " 抽水上游") "on" .fee.Address) }}
+            <fieldset id="{{ .feeID }}Fields" data-endpoint="{{ .feeID }}" {{ if not .fee.Address }}hidden disabled{{ end }}>
+                <legend id="{{ .feeID }}Legend">{{ .coin }} 抽水上游</legend>
+                {{ template "upstream_controls" (dict "id" .feeID "upstream" .fee "defaultUA" .defaultUA "fresh" .fresh "inherit" false) }}
+            </fieldset>
+        </div>
+    </fieldset>
+{{ end }}
+
+{{ define "section" }}
+<div class="container-fluid"><form id="pool-form" data-action="{{ .Action }}">
+    <div class="card card-primary"><div class="card-header"><h3 class="card-title"><i class="fas fa-server" aria-hidden="true"></i>矿池信息</h3></div><div class="card-body form-row mx-0">
+        <div class="form-group col-md-3"><label for="Coin">币种</label>
+            <select class="form-control" id="Coin">
+                <option value="xmr">XMR</option>
+                <option value="prl" {{ if eq .PoolCfg.Coin "prl" }}selected{{ end }}>PRL</option>
+                <option value="xtmrx" {{ if eq .PoolCfg.Coin "xtmrx" }}selected{{ end }}>XTM-RX</option>
+                <option value="auto" {{ if eq .PoolCfg.Coin "auto" }}selected{{ end }}>自动</option>
+            </select>
+        </div>
+        <div class="form-group col-md-9"><label for="Name">矿池名</label><input class="form-control" id="Name" value="{{ .PoolCfg.Name }}" {{ if eq .Action "edit" }}readonly{{ end }} required></div>
+    </div></div>
+
+    <div class="card card-cyan"><div class="card-header"><h3 class="card-title"><i class="fas fa-link" aria-hidden="true"></i>连接设置</h3></div><div class="card-body">
+        <div class="form-row align-items-end">
+            <div class="form-group col-sm-4 col-xl-2">{{ template "transport_control" (dict "id" "listenTLS" "tls" .PoolCfg.Connection.Tls.Enable) }}</div>
+            <div class="form-group col-sm-8 col-xl-5"><label for="bind">监听地址</label><input id="bind" class="form-control" value="{{ .PoolCfg.Connection.Bind }}" placeholder="0.0.0.0:7000" required></div>
+        </div>
+        <fieldset id="certFields" hidden disabled>
+            {{ $tls := .PoolCfg.Connection.Tls }}<div class="form-group"><label for="certificateId">监听证书</label><select class="form-control" id="certificateId" aria-describedby="selectedCertInfo" required>
+                <option value="">请选择证书</option>{{ range listener_certificates }}<option value="{{ .ID }}" data-detail="{{ .Hosts }} · {{ if .Usable }}到期：{{ .Expires }}{{ else }}{{ .Status }}{{ end }}" {{ if eq $tls.CertificateID .ID }}selected{{ end }} {{ if not .Usable }}disabled{{ end }}>{{ .Name }} · {{ printf "%.8s" .ID }}</option>{{ end }}
+                {{ if or $tls.Cert $tls.Key }}<option value="legacy" {{ if not $tls.CertificateID }}selected{{ end }}>沿用已有证书文件</option>{{ end }}</select>
+                <div id="selectedCertInfo" class="cert-detail"></div><small>用于矿机连接本监听器。<a href="/certificates" target="_blank" rel="noopener">管理证书 ↗</a> · <button id="refreshCerts" class="text-action" type="button">刷新列表</button> <span id="certRefreshStatus" role="status"></span></small></div>
+            {{ if or $tls.Cert $tls.Key }}<fieldset id="legacyCertFiles" class="form-row"><div class="form-group col-md-6"><label for="certFile">证书文件</label><input class="form-control" id="certFile" value="{{ $tls.Cert }}" readonly></div>
+            <div class="form-group col-md-6"><label for="keyFile">私钥文件</label><input class="form-control" id="keyFile" value="{{ $tls.Key }}" readonly></div></fieldset>{{ end }}
+        </fieldset>
+        <div class="form-group">{{ template "pool_switch" (dict "id" "camEnable" "label" "HTTP 前置伪装" "on" .PoolCfg.Connection.Camouflage.Enable) }}</div>
+        <fieldset id="camFields" hidden disabled>
+            <div class="form-group col-md-4 px-0"><label for="camMode">响应方式</label>
+                <select class="form-control" id="camMode"><option value="page">显示页面</option><option value="redirect" {{ if .PoolCfg.Connection.Camouflage.Redirect }}selected{{ end }}>跳转网址</option></select>
+            </div>
+            <fieldset id="camPageFields" class="form-group"><label for="camBody">页面内容</label><textarea class="form-control" id="camBody" rows="3" placeholder="默认页面">{{ .PoolCfg.Connection.Camouflage.Body }}</textarea></fieldset>
+            <fieldset id="camRedirectFields" class="form-group" hidden disabled><label for="camRedirect">跳转网址</label><input type="url" class="form-control" id="camRedirect" value="{{ .PoolCfg.Connection.Camouflage.Redirect }}" placeholder="https://example.com" required></fieldset>
+        </fieldset>
+    </div></div>
+
+    <div class="card card-green"><div class="card-header"><h3 class="card-title"><i class="fas fa-route" aria-hidden="true"></i>上游设置</h3></div><div class="card-body">
+        {{ $defaultUA := .PoolCfg.UpstreamAgent }}
+        {{ $auto := eq .PoolCfg.Coin "auto" }}{{ $routes := .PoolCfg.EnabledAutoRoutes }}
+        <fieldset id="autoSwitches" class="form-group" aria-describedby="autoRoutesError" hidden disabled>
+            <legend>启用的主上游</legend>
+            <div class="auto-route-switches">
+                {{ template "pool_switch" (dict "id" "xmrEnabled" "label" "XMR" "on" (or (not $auto) $routes.XMR) "controls" "upFields") }}
+                {{ template "pool_switch" (dict "id" "prlEnabled" "label" "PRL" "on" (or (not $auto) $routes.PRL) "controls" "prlFields") }}
+                {{ template "pool_switch" (dict "id" "xtmEnabled" "label" "XTM-RX" "on" $routes.XTMRX "controls" "xtmFields") }}
+            </div>
+            <p id="autoRoutesError" role="alert" hidden>自动模式必须至少启用一个主上游</p>
+        </fieldset>
+        {{ $primaryCoin := "XMR" }}{{ if and .PoolCfg.Coin (not $auto) }}{{ $primaryCoin = coin_label .PoolCfg.Coin }}{{ end }}
+        {{ $fresh := eq .Action "create" }}
+        {{ template "main_upstream" (dict "id" "up" "coin" $primaryCoin "upstream" .PoolCfg.Upstream "feeID" "fee" "fee" .PoolCfg.FeeConfig.Upstream "defaultUA" $defaultUA "fresh" $fresh "inherit" true) }}
+        {{ template "main_upstream" (dict "id" "prl" "coin" "PRL" "upstream" .PoolCfg.PRLUpstream "feeID" "feePrl" "fee" .PoolCfg.FeeConfig.PRLUpstream "defaultUA" $defaultUA "fresh" $fresh "inherit" true) }}
+        {{ template "main_upstream" (dict "id" "xtm" "coin" "XTM-RX" "upstream" .PoolCfg.XTMRXUpstream "feeID" "feeXtm" "fee" .PoolCfg.FeeConfig.XTMRXUpstream "defaultUA" $defaultUA "fresh" $fresh "inherit" true) }}
+    </div></div>
+
+    <div class="card card-pink"><div class="card-header"><h3 class="card-title"><i class="fas fa-percent" aria-hidden="true"></i>抽水设置</h3></div><div class="card-body">
+        <div class="form-row">
+            <div class="form-group col-md-3"><label for="feePct">时间比例（%）</label><input id="feePct" type="number" min="0" max="100" step="any" class="form-control" value="{{ .PoolCfg.FeeConfig.Pct }}" required></div>
+            <div class="form-group col-md-3"><label for="cycle">周期（秒）</label><input id="cycle" type="number" min="100" max="86400" class="form-control" value="{{ if .PoolCfg.CycleSeconds }}{{ .PoolCfg.CycleSeconds }}{{ end }}" placeholder="3600"></div>
+        </div>
+        <div class="form-row">
+            <div class="form-group col-md-8"><label for="feeWallet">钱包地址</label><input class="form-control" id="feeWallet" value="{{ .PoolCfg.FeeConfig.Wallet }}"></div>
+            <div class="form-group col-md-4"><label for="feeNamePrefix">矿工名</label><input class="form-control" id="feeNamePrefix" value="{{ .PoolCfg.FeeConfig.NamePrefix }}"></div>
+        </div>
+        <div class="form-row align-items-end">
+            <div class="form-group col-md-4"><label for="feePasswordMode">密码策略</label><select id="feePasswordMode" class="form-control">
+                <option value="auto">自动</option><option value="inherit" {{ if eq .PoolCfg.FeeConfig.PasswordMode "inherit" }}selected{{ end }}>沿用矿机密码</option><option value="fixed" {{ if eq .PoolCfg.FeeConfig.PasswordMode "fixed" }}selected{{ end }}>指定密码</option>
+            </select></div>
+            <div class="form-group col-md-8">
+                {{ template "pool_switch" (dict "id" "feeMatchDiff" "label" "跟随用户难度" "on" .PoolCfg.FeeConfig.MatchDifficulty) }}
+            </div>
+        </div>
+        <fieldset id="feePasswordFields" class="form-row align-items-end" hidden disabled>
+            <div class="form-group col-md-6"><label for="feePassword">矿池密码</label><input class="form-control" id="feePassword" type="password" autocomplete="new-password" {{ if eq .Action "edit" }}placeholder="留空保留原密码"{{ end }}></div>
+            <div class="form-group col-auto">{{ template "pool_switch" (dict "id" "feeEmptyPassword" "label" "使用空密码") }}</div>
+        </fieldset>
+    </div></div>
+    <button type="submit" class="btn btn-primary mb-3">{{ if eq .Action "create" }}创建{{ else }}保存{{ end }}</button>
+</form></div>
+{{ end }}
+
+{{ define "script_section" }}<script src="/assets/js/pool-form.js"></script>{{ end }}

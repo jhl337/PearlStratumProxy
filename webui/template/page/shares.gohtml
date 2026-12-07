@@ -1,0 +1,31 @@
+{{ define "title" }}只读分享{{ end }}
+{{ define "section_title" }}只读分享{{ end }}
+{{ define "header_page" }}{{ end }}
+{{ define "section" }}
+<div class="library-toolbar">
+    <div><h2>分享链接 <span class="badge">{{ len .Links }}</span></h2><p>持有链接的人无需登录，即可查看所选矿池。</p>{{ with .Message }}<p role="alert">{{ . }}</p>{{ end }}</div>
+    <div class="library-actions"><button type="button" class="btn btn-primary" data-share-form="/shares/create" aria-haspopup="dialog">＋ 创建链接</button></div>
+</div>
+{{ range .Links }}<article class="library-record" id="share-{{ .ID }}">
+    <div><span class="badge {{ if .Enabled }}badge-success{{ else }}badge-danger{{ end }}">{{ if .Enabled }}已启用{{ else }}已停用{{ end }}</span><h3>{{ .Name }}</h3>
+        {{ if and .Enabled .Path }}<p role="status"></p><input class="form-control" aria-label="可手动复制的分享链接" readonly hidden>{{ end }}</div>
+    <dl><dt>可见矿池</dt><dd>{{ if .Pool }}{{ .Pool }}{{ else }}全部矿池（含以后新增）{{ end }}</dd><dt>抽水详情</dt><dd>{{ if .ShowFees }}显示{{ else }}隐藏{{ end }}</dd></dl>
+    <div class="library-actions">
+        {{ if and .Enabled .Path }}<a class="btn btn-info" data-share-link href="{{ .Path }}" target="_blank" rel="noopener noreferrer">打开看板</a><button type="button" class="btn btn-info" data-copy-share>复制链接</button>{{ end }}
+        <button type="button" class="btn btn-info" data-share-form="/shares/{{ .ID }}/save" data-name="{{ .Name }}" data-scope="{{ if .Pool }}pool:{{ .Pool }}{{ else }}all{{ end }}" data-fees="{{ .ShowFees }}" data-enabled="{{ .Enabled }}" aria-haspopup="dialog">编辑</button>
+        <form method="post" action="/shares/{{ .ID }}/delete" data-delete-share><button class="btn btn-danger" type="submit">删除</button></form>
+    </div>
+</article>{{ else }}<div class="library-empty"><img src="/assets/brand.svg" width="40" height="40" alt=""><h3>还没有分享链接</h3><p>创建链接后，即可把只读看板分享给他人。</p></div>{{ end }}
+<dialog class="library-dialog" id="share-editor" aria-labelledby="share-editor-title"><form method="post" action="/shares/create">
+    <h2 id="share-editor-title">创建分享链接</h2>
+    <label>页面名称<input class="form-control" name="name" maxlength="64" required placeholder="例如：合作方看板" autofocus></label>
+    <label>可见矿池<select class="custom-select" name="scope" required>
+        <option value="" disabled selected>选择矿池范围</option><option value="all">全部矿池（含以后新增）</option>
+        {{ range .Pools }}<option value="pool:{{ . }}">{{ . }}</option>{{ end }}
+    </select></label>
+    <div class="pool-switch"><input type="checkbox" id="share-show-fees" name="showFees"><label for="share-show-fees"><span class="switch-track" aria-hidden="true"></span><span class="switch-label">允许查看抽水详情</span></label></div>
+    <div class="pool-switch" hidden><input type="checkbox" id="share-enabled" name="enabled" disabled><label for="share-enabled"><span class="switch-track" aria-hidden="true"></span><span class="switch-label">启用此链接</span></label></div>
+    <div class="library-actions"><button type="button" class="btn btn-info" data-close>取消</button><button type="submit" class="btn btn-primary">创建链接</button></div>
+</form></dialog>
+{{ end }}
+{{ define "script_section" }}<script src="/assets/js/share-manager.js"></script>{{ end }}

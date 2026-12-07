@@ -1,0 +1,117 @@
+{{ define "title" }} 矿机列表 - {{ .PoolServer.Config.Name }} {{ end }}
+
+{{ define "header_page" }}
+    <link rel="stylesheet" href="/assets/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="/assets/plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
+    <link rel="stylesheet" href="/assets/css/workers.css">
+{{ end }}
+
+{{ define "section_title" }}矿机列表{{ end }}
+
+{{ define "section" }}
+    {{ $workers := get_pool_worker_list .PoolServer }}
+    <div class="library-toolbar"><div><h2>{{ .PoolServer.Config.Name }} <span class="badge" id="worker-count">{{ len $workers }}</span></h2><p>按钱包或矿机名查找连接和份额。</p></div><a class="btn btn-info" href="/pool">返回矿池管理</a></div>
+    <div class="library-empty" id="worker-empty" {{ if len $workers }}hidden{{ end }}><img src="/assets/brand.svg" width="40" height="40" alt=""><h3>还没有矿机连接</h3><p>矿机连接到这个矿池后，就会显示在这里。</p></div>
+    <div class="library-table" id="worker-list" {{ if not (len $workers) }}hidden{{ end }}>
+                <table class="table" id="miner-table" aria-label="矿机连接和份额">
+                    <thead>
+                    <tr>
+                        <th scope="col" class="all">#</th>
+                        <th scope="col" class="min-tablet-p">钱包</th>
+                        <th scope="col" class="all">矿机名</th>
+                        <th scope="col" class="min-tablet-p">连接数</th>
+                        <th scope="col" class="all">算力</th>
+                        <th scope="col" class="min-tablet-l">抽水份额（已接受 / 占比）</th>
+                        <th scope="col" class="min-tablet-l">份额（15 / 30 / 60 分钟 / 总计）</th>
+                        <th scope="col" class="min-tablet-l">最近提交时间</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {{ range $i, $miner := $workers }}
+                        <tr>
+                            <td>{{ add $i 1 }}</td>
+                            <td>{{ $miner.Identifier.Wallet }}</td>
+                            <td>{{ $miner.Identifier.WorkerName }}</td>
+
+                            {{ $activeConn := len (get_miner_conn $miner) }}
+                            {{ if eq $activeConn 0 }}
+                                <td class="status-off">{{ $activeConn }} (离线)</td>
+                            {{ else }}
+                                <td class="status-on">{{ $activeConn }} (在线)</td>
+                            {{ end }}
+
+                            <td>{{ worker_hashrate $miner }}</td>
+
+                            {{ if eq $miner.PoolServer.Config.FeeConfig.Pct 0.0 }}
+                                <td>0 | 0%</td>
+                            {{ else }}
+                                {{ $TotalShareSafeDiv := $miner.Accepted }}
+                                {{ if eq $TotalShareSafeDiv 0 }}
+                                    {{ $TotalShareSafeDiv = add1 $TotalShareSafeDiv }}
+                                {{ end }}
+                                <td>{{ $miner.FeeAccepted }} | {{ round (divf $miner.FeeAccepted $TotalShareSafeDiv | mulf 100) 3 }}%</td>
+                            {{ end }}
+
+                            {{ $shareStats := get_miner_share_stats $miner }}
+                            <td>{{ index $shareStats 0 }} | {{ index $shareStats 1 }} | {{ index $shareStats 2 }} | {{ $miner.Accepted }}</td>
+
+                            <td>{{ unix_time $miner.LastShareAt }}</td>
+                        </tr>
+                    {{- end }}
+                    </tbody>
+                </table>
+    </div>
+{{ end }}
+
+{{ define "script_section" }}
+    <script src="/assets/plugins/datatables/jquery.dataTables.min.js"></script>
+    <script src="/assets/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
+    <script src="/assets/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            $('#miner-table').DataTable({
+                'paging'      : true,
+                'lengthChange': true,
+                'searching'   : true,
+                'ordering'    : true,
+                'info'        : true,
+                'autoWidth'   : false,
+                'responsive'  : true,
+                drawCallback: function () {
+                    const count = this.api().rows().count();
+                    document.getElementById('worker-count').textContent = count;
+                    document.getElementById('worker-list').hidden = !count;
+                    document.getElementById('worker-empty').hidden = !!count;
+                },
+                "order": [[ 1, "asc" ]],
+                "pageLength": 200,
+                "lengthMenu": [ 10, 50, 100, 200, 500 ],
+
+                language: {
+                    "sProcessing": "处理中...",
+                    "sLengthMenu": "每页 _MENU_ 条",
+                    "sZeroRecords": "没有匹配结果",
+                    "sInfo": "第 _START_–_END_ 条，共 _TOTAL_ 条",
+                    "sInfoEmpty": "共 0 条",
+                    "sInfoFiltered": "(由 _MAX_ 项结果过滤)",
+                    "sInfoPostFix": "",
+                    "sSearch": "搜索:",
+                    "sUrl": "",
+                    "sEmptyTable": "表中数据为空",
+                    "sLoadingRecords": "载入中...",
+                    "sInfoThousands": ",",
+                    "oPaginate": {
+                        "sFirst": "首页",
+                        "sPrevious": "上页",
+                        "sNext": "下页",
+                        "sLast": "末页"
+                    },
+                    "oAria": {
+                        "sSortAscending": ": 以升序排列此列",
+                        "sSortDescending": ": 以降序排列此列"
+                    }
+                }
+            });
+        });
+    </script>
+{{ end }}

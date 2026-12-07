@@ -1,0 +1,19 @@
+.library-table { min-width:0;padding:16px }
+#miner-table { width:100%;font-variant-numeric:tabular-nums }
+#miner-table th { white-space:normal }
+#miner-table th:nth-child(-n+5) { white-space:nowrap }
+#miner-table td,#miner-table .dtr-data { overflow-wrap:anywhere }
+#miner-table .child ul.dtr-details { display:block;width:100% }
+#miner-table .child ul.dtr-details li { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:10px;padding:8px 0;border-color:var(--line) }
+#miner-table .child .dtr-title { min-width:0;color:var(--muted);font-weight:500 }
+#miner-table_wrapper>.row { align-items:center;row-gap:8px }
+#miner-table_wrapper .dataTables_filter { text-align:end }
+#miner-table_wrapper :is(.dataTables_length,.dataTables_filter) label { margin:0 }
+#miner-table_wrapper .dataTables_filter label { display:inline-flex;align-items:center }
+#miner-table_wrapper .dataTables_info { color:var(--muted);font-size:12px }
+#miner-table.dataTable.dtr-inline.collapsed>tbody>tr>td.dtr-control::before { background:var(--fill);color:var(--ink);border:1px solid var(--outline);box-shadow:none }
+@media(max-width:767px) {
+    #miner-table_wrapper :is(.dataTables_length,.dataTables_filter,.dataTables_info) { text-align:start }
+    #miner-table_wrapper .dataTables_filter label { display:flex;align-items:center;gap:8px }
+    #miner-table_wrapper .dataTables_filter input { flex:1;min-width:0;margin:0 }
+}

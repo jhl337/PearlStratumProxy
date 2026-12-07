@@ -1,0 +1,29 @@
+{{ define "title" }}矿池管理{{ end }}
+{{ define "header_page" }}{{ end }}
+{{ define "section_title" }}矿池管理{{ end }}
+{{ define "section" }}
+<div class="library-toolbar">
+    <div><h2>已配置矿池 <span class="badge">{{ len .PoolServers }}</span></h2><p>查看矿工连接和上游地址，管理本地监听。</p></div>
+    <div class="library-actions"><a href="/pool/create" class="btn btn-primary">＋ 创建矿池</a></div>
+</div>
+{{ range .PoolServers }}<article class="library-record" aria-label="{{ .Config.Name }}">
+    <div><span class="badge {{ if .Err }}badge-danger{{ else }}badge-success{{ end }}">{{ if .Err }}未监听{{ else }}监听中{{ end }}</span>
+        <h3>{{ .Config.Name }}</h3><p>{{ coin_label .Config.Coin }} · 本地算力 {{ .Hashrate }}</p>
+        {{ with .Err }}<p class="status-off">{{ . }}</p>{{ end }}
+    </div>
+    <dl>
+        <dt>矿工</dt><dd>{{ .Workers }} 台（{{ .Online }} 在线 · {{ sub .Workers .Online }} 离线）</dd>
+        <dt>已接受份额</dt><dd>{{ .Accepted }}</dd>
+        <dt>本地监听</dt><dd><code>{{ .Config.Connection.Bind }}</code> · {{ if .Config.Connection.Tls.Enable }}TLS{{ else }}TCP{{ end }}</dd>
+        <dt>用户上游</dt><dd>{{ $auto := eq .Config.Coin "auto" }}{{ range $i, $u := .Upstreams }}{{ if $i }}<br>{{ end }}{{ if $auto }}{{ coin_label $u.Coin }} · {{ end }}<code>{{ $u.Address }}</code>{{ else }}—{{ end }}</dd>
+    </dl>
+    <div class="library-actions" role="group" aria-label="{{ .Config.Name }} 操作">
+        <a href="{{ pool_page "worker" .Config.Name }}" class="btn btn-info">矿机列表</a>
+        <a href="{{ pool_page "edit" .Config.Name }}" class="btn btn-info">编辑</a>
+        {{ if .Err }}<button type="button" class="btn btn-info" onclick='Api.Action.Pool.Power("{{ .Config.Name }}", "start")'>启动监听</button>
+        {{ else }}<button type="button" class="btn btn-info" onclick='Api.Action.Pool.Power("{{ .Config.Name }}", "stop")'>停止监听</button>{{ end }}
+        <button type="button" class="btn btn-danger" onclick='Api.Action.Pool.Delete("{{ .Config.Name }}")'>删除</button>
+    </div>
+</article>{{ else }}<div class="library-empty"><img src="/assets/brand.svg" width="40" height="40" alt=""><h3>还没有配置矿池</h3><p>创建第一个矿池后，这里会显示监听状态和连接信息。</p></div>{{ end }}
+{{ end }}
+{{ define "script_section" }}{{ end }}

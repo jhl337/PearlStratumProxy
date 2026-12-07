@@ -1,0 +1,31 @@
+.auth-shell {
+    min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr);
+}
+.auth-layout { min-width:0;display:grid;place-items:center;padding:16px }
+.auth-card { width:min(360px,100%) }
+.auth-fields { padding:18px var(--card-inset) 20px }
+.auth-fields label { margin-bottom:6px }
+.auth-field { display:flex;align-items:stretch;border:1px solid var(--outline);border-radius:4px;background:var(--deck) }
+.auth-field:focus-within { border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) }
+.auth-field input,.auth-field button { border:0;background:transparent;color:var(--ink);font:inherit }
+.auth-field input { flex:1;min-width:0;padding:6px 10px;font-size:16px;outline:none }
+.auth-field input:focus-visible { outline:none }
+.auth-field input::-ms-reveal { display:none }
+.auth-field button { display:grid;place-items:center;min-height:var(--field);min-width:var(--field);padding:0;border-left:1px solid var(--line);border-radius:0 3px 3px 0;color:var(--secondary) }
+.auth-field button[aria-pressed="false"] .eye-off,.auth-field button[aria-pressed="true"] .eye-open { display:none }
+.auth-field button:hover,.auth-field button:focus-visible { background:var(--fill) }
+.auth-actions { justify-content:space-between }
+.auth-go { min-width:88px }
+.auth-go:disabled { background:#3b526f;color:#d8dfe8;opacity:1;cursor:default }
+/* Same switch as the console forms, under a name that says nothing about the product. */
+.auth-remember { --sw:34px;--sh:20px;--inset:2px;position:relative }
+.auth-remember input { position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden }
+.auth-remember label { display:inline-flex;align-items:center;min-height:var(--control);gap:8px;margin:0;cursor:pointer }
+.auth-remember .switch-track { flex:none;display:flex;align-items:center;width:var(--sw);height:var(--sh);padding:var(--inset);box-sizing:border-box;border-radius:99px;background:var(--outline) }
+.auth-remember .switch-track::after { content:'';width:calc(var(--sh) - 2 * var(--inset));height:calc(var(--sh) - 2 * var(--inset));border-radius:50%;background:var(--ink);transition:transform .18s ease-out }
+.auth-remember input:checked + label .switch-track { background:var(--blue) }
+.auth-remember input:checked + label .switch-track::after { background:#fff;transform:translateX(calc(var(--sw) - var(--sh))) }
+.auth-remember input:focus-visible + label .switch-track { outline:2px solid var(--accent);outline-offset:2px }
+@media(max-width:900px) { .auth-remember { --sw:46px;--sh:28px;--inset:3px } }
+.auth-fields .auth-error { margin-top:9px;color:var(--danger);overflow-wrap:anywhere }

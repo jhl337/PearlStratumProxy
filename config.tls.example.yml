@@ -1,0 +1,35 @@
+pools:
+  - name: xmr-prl-tls
+    coin: auto
+    # 自动模式至少启用一个主上游；关闭后保留该币种的地址和抽水设置。
+    autoRoutes: {xmr: true, prl: true, xtmrx: true}
+    # XMR 主上游也可以直接填写混币池域名或 IP，普通钱包登录即可。
+    upstream: {address: 'xmr-ru.kryptex.network:8029', tls: true, userAgent: 'StratumProxy/1.0.0'}
+    prlUpstream: {address: 'prl-ru.kryptex.network:8048', tls: true}
+    xtmrxUpstream: {address: 'xtm-rx-ru.kryptex.network:8038', tls: true}
+    cycleSeconds: 3600
+    # 每个上游可独立填写 userAgent；留空继承旧监听器的 userAgent，未配置时为 StratumProxy/1.0.0。
+    # 如需在首台矿机连接之前即登录，使用真实账户和一致的能力参数：
+    # warmProfiles:
+    #   - coin: xmr
+    #     params: {login: 'YOUR_ACCOUNT.rig', pass: 'x', algo: ['rx/0']}
+    #   - coin: prl
+    #     params: {wallet: 'YOUR_ACCOUNT.rig', password: 'x', type: v2, encoding: [zstd]}
+    fee:
+      pct: 0
+      wallet: ''
+      namePrefix: ''
+      # 自动模式：按需为各用户上游分别指定普通抽水上游；地址的 TLS、代理和 UA 各自独立。
+      # upstream: {address: 'xmr-fee.example:443', tls: true}
+      # prlUpstream: {address: 'prl-fee.example:443', tls: true}
+      # xtmrxUpstream: {address: 'xtm-fee.example:443', tls: true}
+    connection:
+      bind: '0.0.0.0:7000'
+      tls: {enable: true, cert: 'fullchain.pem', key: 'privkey.pem'}
+      camouflage:             # 可选：HTTP 前置伪装，探测收到普通网页，Stratum 不受影响
+        enable: true
+        redirect: 'https://example.com'   # 或者用 body 自定义页面；两者都留空回内置 It works! 页
+        body: ''
+webui:
+  bind: '127.0.0.1:8444'
+  auth: {passwordHash: '', tokenTTLMinutes: 0}

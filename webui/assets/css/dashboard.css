@@ -1,0 +1,58 @@
+.dashboard-summary { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px }
+.classic-console .dashboard-summary { margin-bottom:12px }
+.classic-console .section-head { margin-bottom:12px }
+.classic-console .panel-title { font-weight:500;letter-spacing:0 }
+.classic-console .desk-panel {
+    height:calc(100vh - var(--bar));height:calc(100dvh - var(--bar));
+    display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+}
+.classic-console .desk-panel>.content {
+    overflow-y:auto;overscroll-behavior-y:contain;
+    margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);
+}
+@media(min-width:901px) { .classic-console .desk { --pad:16px } }
+
+.info-box { display:grid;grid-template-columns:clamp(46px,3.8vw,70px) minmax(0,1fr);gap:10px;min-height:96px;padding:8px;font-variant-numeric:tabular-nums }
+.tone-green { --tone:#00ae47 }.tone-pink { --tone:#de087d }.tone-purple { --tone:#850cbd }.tone-cyan { --tone:#008fa6 }
+.info-icon { display:grid;place-items:center;border-radius:3px;background:var(--tone);color:#fff;font-size:26px }
+.info-copy { display:flex;min-width:0;flex-direction:column;justify-content:center;gap:2px;padding-right:3px }
+.info-label { color:var(--secondary);font-size:14px }
+.info-box strong { font-size:16px;font-weight:600;line-height:1.35;overflow-wrap:anywhere }
+.info-note { display:flex;flex-wrap:wrap;align-items:baseline;gap:3px;margin-top:3px;padding-top:5px;border-top:2px solid var(--tone) }
+.stat-tag { display:inline-block;max-width:100%;padding:1px 5px;border-radius:3px;color:#fff;font-size:12px;font-weight:500;line-height:1.45;overflow-wrap:anywhere }
+.tag-on { background:#207548 }.tag-off { background:#a53340 }.tag-build { background:#a51966 }.tag-total { background:#196e80 }
+
+.board-head { display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:2px 12px;margin-bottom:7px }
+.board-head h2 { font-size:15px;font-weight:500 }.board-head>span,.build-meta { color:var(--secondary);font-size:12px }
+.pool-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:14px }
+.pool-grid:not(:has(.detail-toggle[aria-expanded=true])) { align-items:stretch }
+.pool-card { display:flex;flex-direction:column }.lens .pool-name a { color:inherit }.pool-name a:hover { text-decoration:underline }
+.classic-facts { display:grid;grid-template-columns:minmax(104px,25%) minmax(0,1fr);align-items:baseline;column-gap:12px;padding:12px var(--card-inset) 2px;font-variant-numeric:tabular-nums }
+.classic-facts dt,.classic-facts dd { min-width:0;padding:5px 0;overflow-wrap:anywhere }
+.classic-facts dt { display:flex;align-items:center;gap:7px;color:var(--secondary) }
+.classic-facts dt i { width:15px;text-align:center;font-size:13px }
+.classic-facts code { font:13px/1.5 var(--mono) }.upstream-list>div { display:flex;align-items:baseline;gap:7px }.upstream-list small,.pool-details small { color:var(--muted);font-size:12px }.upstream-list small { flex:none }.upstream-list code { min-width:0 }
+.detail-toggle { align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:var(--control);margin:auto 8px 4px;padding:4px 8px;border:0;border-radius:3px;color:var(--accent);background:transparent }
+.detail-toggle i { font-size:10px }.detail-toggle:hover,.detail-toggle[aria-expanded=true] { background:var(--hover) }.detail-toggle[aria-expanded=true] i { transform:rotate(180deg) }
+.pool-details { margin:0 var(--card-inset) 12px;padding:8px 12px;border-left:2px solid var(--outline);background:var(--deck);color:var(--secondary);font-size:13px;overflow-wrap:anywhere }.pool-details p+p { margin-top:4px }
+.pool-commands { flex-wrap:wrap }.pool-commands .btn { min-width:90px }
+.classic-console .pool-commands .btn-info { border-color:transparent;background:#485d90 }.classic-console .pool-commands .btn-info:hover { background:#516aa3 }
+.classic-console .pool-commands .btn-danger { background:#b53e37 }.classic-console .pool-commands .btn-danger:hover { background:#a43630 }
+.board-empty { grid-column:1/-1;padding:20px var(--card-inset);color:var(--secondary) }
+.lens .build-meta { display:flex;flex-wrap:wrap;gap:4px 8px;margin:12px 0 0;color:var(--muted);font-variant-numeric:tabular-nums }.build-meta [role=status]:not(:empty) { color:var(--danger) }
+
+/* The public read-only board also loads this sheet. */
+.metric { min-width:0;border:1px solid #3a4048;border-radius:5px;background:var(--paper);box-shadow:0 1px 4px #191c2133;display:grid;align-content:start;gap:8px;padding:16px;font-variant-numeric:tabular-nums }.metric-label { color:var(--secondary);font-size:13px }.metric-value { font-size:clamp(21px,2vw,32px);font-weight:620;line-height:1.15;overflow-wrap:anywhere }
+.state-pill { display:inline-flex;align-items:center;gap:5px;width:max-content;padding:1px 6px;border-radius:3px;color:var(--ok);background:var(--ok-soft);font-size:12px }.state-pill::before { content:'';width:6px;height:6px;border-radius:50%;background:currentColor }.state-pill.is-off { background:var(--danger-soft);color:var(--danger) }
+@media(max-width:1199px) { .dashboard-summary { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+@media(max-width:1100px) and (min-width:901px),(max-width:700px) { .pool-grid { grid-template-columns:minmax(0,1fr) } }
+@media(max-width:575px) {
+    .dashboard-summary { gap:8px;margin-bottom:15px }
+    .info-box { grid-template-columns:24px minmax(0,1fr);grid-template-rows:auto 1fr auto;gap:4px 7px;min-height:0;padding:9px }
+    .info-copy { display:contents }.info-icon { width:24px;height:24px;font-size:13px }.info-label { align-self:center;font-size:13px }
+    .info-box strong,.info-note { grid-column:1/-1 }.info-note { margin:0 }.info-note .stat-tag { font-size:11px }
+    .pool-card { --card-inset:12px }.classic-facts { grid-template-columns:94px minmax(0,1fr);column-gap:6px }.classic-facts dt,.classic-facts dd { font-size:13px }
+    .detail-toggle { margin-inline-start:4px }.classic-console .pool-commands { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px }
+    .lens .pool-commands .btn { min-width:0;gap:4px;padding-inline:3px }
+}
+@media(max-width:359px) { .classic-facts { grid-template-columns:86px minmax(0,1fr) }.classic-facts dt,.upstream-list>div { gap:4px }.classic-facts code { font-size:12px } }

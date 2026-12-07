@@ -1,0 +1,19 @@
+{{ define "title" }}配置修改{{ end }}
+{{ define "header_page" }}{{ end }}
+{{ define "section_title" }}配置修改{{ end }}
+{{ define "section" }}
+<div class="card card-primary"><form id="admin-user">
+    <div class="card-header"><h3 class="card-title"><i class="fas fa-key" aria-hidden="true"></i>后台登录</h3></div>
+    <div class="card-body"><div class="form-row">
+        <div class="form-group col-md-6"><label for="passwd">新管理密码</label><input id="passwd" class="form-control" type="password" autocomplete="new-password" maxlength="1024" placeholder="留空保留当前密码"></div>
+        <div class="form-group col-md-6"><label for="token-ttl">令牌有效期（分钟）</label><input id="token-ttl" class="form-control" type="number" min="0" max="5256000" step="1" value="{{.}}" required aria-describedby="ttl-help"></div>
+    </div><p id="ttl-help" class="text-muted mb-0">0 表示不限时。</p></div>
+    <div class="card-footer"><button id="admin-user-submit" type="submit" class="btn btn-primary"><i class="fas fa-check"></i>保存修改</button></div>
+</form></div>
+{{ end }}
+{{ define "script_section" }}<script>
+document.getElementById('admin-user').addEventListener('submit', event => {
+    event.preventDefault();
+    Api.Action.Cfg.AuthEdit({passwd: document.getElementById('passwd').value, tokenTTLMinutes: document.getElementById('token-ttl').valueAsNumber});
+});
+</script>{{ end }}
